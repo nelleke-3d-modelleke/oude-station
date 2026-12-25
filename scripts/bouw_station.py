@@ -57,12 +57,14 @@ def schuifraam(b,z0,z1,zk,nc=2,ro=2,rb=1):
     koz=R(-b,z0,b,z1).difference(R(-b+.06,z0+.05,b-.06,z1-.06))
     return [('kozijn',comp([pp(koz,-.03,.13),bx(-b+.03,b-.03,-.02,.12,zk-.035,zk+.035),bx(-b-.05,b+.05,-.10,.05,z0-.06,z0+.005)]),'raamwit'),('ramen',comp([pp(rst(-b+.05,b-.05,z0+.04,zk,nc,ro),.045,.085),pp(rst(-b+.05,b-.05,zk,z1-.05,nc,rb),.045,.085)]),'raamwit'),('glas',bx(-b+.05,b-.05,.062,.066,z0+.05,z1-.05),'glas')]+kamer(-b,b,z0,z1)
 def zijlicht(b,zt,zk): return [('kozijn',comp([pp(R(-b,.02,b,zt).difference(R(-b+.05,.95,b-.05,zk)).difference(R(-b+.05,zk+.09,b-.05,zt-.06)),.05,.13),bx(-b+.02,b-.02,.0,.12,zk,zk+.075)]),'raamwit'),('ramen',comp([pp(rst(-b+.04,b-.04,.94,zk+.01,2,4,.03,.022),.075,.115),pp(rst(-b+.04,b-.04,zk+.08,zt-.05,2,2,.03,.022),.075,.115)]),'raamwit'),('paneel',pp(R(-b+.09,.16,b-.09,.86).difference(R(-b+.13,.2,b-.13,.82)),.035,.055),'deurbruin'),('glas',bx(-b+.04,b-.04,.092,.096,.95,zt-.05),'glas')]+kamer(-b,b,.05,zt,False)
-def topraam(b,z0,z1,zt,blind=False):
+def topraam(b,z0,z1,zt,blind=False,nc=2,rz=None):
     P=vijf(b,z0,z1,zt); d=[('kozijn',pp(P.difference(P.buffer(-.06,join_style=2)),-.04,.12),'stijl')]
     if blind: return d+[('luik',comp([pp(P,.05,.09)]+[pp(P.intersection(R(x-.006,z0,x+.006,zt)),.04,.06) for x in np.arange(-b,b,.12)]),'paneel')]
-    q=P.buffer(-.05,join_style=2); return d+[('ramen',pp(uu([q.difference(q.buffer(-.04,join_style=2)),q.intersection(uu([R(-.02,z0,.02,zt),R(-b,z0+(z1-z0)*.55,b,z0+(z1-z0)*.55+.025),R(-b/2-.011,z0,-b/2+.011,zt),R(b/2-.011,z0,b/2+.011,zt)]))]),.05,.09),'raamwit'),('glas',pp(q,.068,.072),'glas'),('kamer',pp(P.buffer(-.01),.30,.31),'nacht')]
+    q=P.buffer(-.055,join_style=2); rz=rz or z0+(z1-z0)*.62; hout=[R(-.075,z0,.075,zt)]; bl=q.buffer(-.07,join_style=2).difference(hout[0])      # [F] twee draaiende vleugels, dikke middenstijl, 1870 en 1900
+    roe=[R(-b,rz-.014,b,rz+.014)]+[R(k*(b+.0)/2-.014,z0,k*(b+.0)/2+.014,zt) for k in(-1,1) if nc>1]
+    return d+[('vleugels',comp([pp(q.difference(bl),.05,.10),pp(q.intersection(R(-.03,z0,.03,zt)),.03,.055),pp(bl.intersection(uu(roe)),.06,.09)]),'deurbruin'),('glas',pp(q,.072,.076),'glas'),('kamer',pp(P.buffer(-.01),.30,.31),'nacht')]
 TYPE={'Dubbele deur 1,40':deur2(.698,3.335,2.20),'Middendeur risaliet':deur2(.738,3.335,2.20),'Zijlicht risaliet':zijlicht(.348,3.335,2.20),'Deur wachtkamer':deur2(.722,3.489,2.35,'deurbruin',3),'Voordeur woning':deur2(.717,3.489,2.55,'deurbruin',1),
- 'Schuifraam woning beneden':schuifraam(.73,1.06,3.489,2.66),'Schuifraam woning boven':schuifraam(.73,4.56,6.99,6.14),'Topgevelraam risaliet':topraam(.73,4.28,5.08,5.39),'Topgevelraam eindgebouw':topraam(.71,7.35,8.45,8.78),'Topgevelpaneel eindgebouw':topraam(.71,7.35,8.45,8.78,True)}
+ 'Schuifraam woning beneden':schuifraam(.73,1.06,3.489,2.66),'Schuifraam woning boven':schuifraam(.73,4.56,6.99,6.14),'Topgevelraam risaliet':topraam(.73,4.34,5.27,5.68),'Topgevelraam eindgebouw':topraam(.80,7.35,8.36,8.60,nc=1,rz=7.80),'Topgevelpaneel eindgebouw':topraam(.80,7.35,8.36,8.60,True)}
 PL={}                                            # (type, groep) -> plaatsingen
 def geef(t,g,*m): PL.setdefault((t,g),[]).extend(m)
 # ---------------------------------------------------------------- daken: vlakken boven een plattegrond, zink met roeven
@@ -98,12 +100,12 @@ def gootlijst(nm,M,pts,g,vlak_=(),kroon=True,uit_=.55,st=.33):
             L=math.hypot(xb-xa,zb-za); n=max(1,round(L/st)); KROON.extend((g,M*schuif((xa+(xb-xa)*(i+.5)/n)*1000,0,(za+(zb-za)*(i+.5)/n)*1000)) for i in range(n))
 PIR=[]; SCH=[]; LAN=[]; HWA=[]
 # ================================================================ A. eindgebouwen (1875) [F]
-HX,HB,YF,YR,YC=20.13,5.44,-3.53,7.35,1.91
+HX,HB,YF,YR,YC=20.13,5.44,-3.53,7.35,1.66      # YC = nok [F] foto's 1900 en ca. 1920
 h1,h2,h3,h4,h5,h6,h7=.717,.955,2.182,2.44,3.891,4.151,5.274; t=lambda l:[(-b,-a) for a,b in l][::-1]+list(l)
 hv=t([(h2,h3),(h4,h5),(h6,h7)])+[(-h1,h1)]; HW=Polygon([(-HB,0),(HB,0),(HB,7.86),(2.80,7.86),(0,9.44),(-2.80,7.86),(-HB,7.86)])
-sv=t([(1.072,2.333),(2.511,4.179),(4.344,5.016)])+[(-.894,.894)]; SB=(YR-YF)/2; SW=Polygon([(-SB,0),(SB,0),(SB,7.86),(0,9.54),(-SB,7.86)])
-GP=[Polygon([(-2.45,7.18),(-.93,7.18),(-.93,7.93),(-1.0,8.18)]),Polygon([(2.45,7.18),(.93,7.18),(.93,7.93),(1.0,8.18)]),vijf(.74,7.18,7.80,8.36)]
-SG=[Polygon([(-4.9,7.30),(-1.10,7.30),(-1.10,8.60),(-4.9,7.44)]),Polygon([(4.9,7.30),(1.10,7.30),(1.10,8.60),(4.9,7.44)]),vijf(.90,7.24,8.50,8.90)]
+sv=t([(1.072,2.333),(2.511,4.179),(4.344,5.016)])+[(-.894,.894)]; SV_,SA_=YC-YF,YR-YC; HV,HA=1.6/(YC+3.3),1.6/(7.12-YC)      # diepte voor en achter de nok
+GP=[Polygon([(-2.45,7.18),(-.93,7.18),(-.93,7.93),(-1.0,8.18)]),Polygon([(2.45,7.18),(.93,7.18),(.93,7.93),(1.0,8.18)]),vijf(.74,7.18,7.76,8.24)]
+SG=[Polygon([(-4.9,7.30),(-1.10,7.30),(-1.10,8.60),(-4.9,7.44)]),Polygon([(4.9,7.30),(1.10,7.30),(1.10,8.60),(4.9,7.44)]),vijf(.97,7.22,8.44,8.76)]
 OPB=[(-(h4+h5)/2,.725),(0,.717),((h4+h5)/2,.725)]
 for e,nm in((-1,'Noordelijk eindgebouw'),(1,'Zuidelijk eindgebouw')):
     g=A_+'/'+nm; X=e*HX; M=P3(VO,X,YF); zuid=e>0
@@ -115,34 +117,34 @@ for e,nm in((-1,'Noordelijk eindgebouw'),(1,'Zuidelijk eindgebouw')):
         geef('Voordeur woning' if zuid and c==0 else 'Schuifraam woning beneden' if zuid else 'Deur wachtkamer',g,M*schuif(c*1000,0,0))
         if zuid: geef('Schuifraam woning boven',g,M*schuif(c*1000,0,0))
     for s,n in((-1,LI),(1,RE)):                  # zijgevels
-        MS=P3(n,X+s*HB,YC); bui=s==e; so=[]                               # bui = kopgevel van het complex
+        l0,l1=(SV_,SA_) if s>0 else (SA_,SV_); SW=Polygon([(-l0,0),(l1,0),(l1,7.86),(0,9.54),(-l0,7.86)]); MS=P3(n,X+s*HB,YC); bui=s==e; so=[]                               # bui = kopgevel van het complex
         if zuid and bui: so=[R(-(3.345)-.73,1.06,-(3.345)+.73,3.489)]; geef('Schuifraam woning beneden',g,MS*schuif(-3345,0,0)) # [F] ansicht 1950
-        attic=vijf(.71,7.35,8.45,8.78); geef('Topgevelraam eindgebouw' if zuid else 'Topgevelpaneel eindgebouw',g,MS)
-        gevel(nm+(' kopgevel' if bui else ' binnenzijgevel'),MS,SW,vakken(sv,HZ)+SG,so+[attic],g)
-        k=[(-SB-.57,7.90),(-SB+.23,8.0),(0,9.60),(SB-.23,8.0),(SB+.57,7.90)]; gootlijst(nm+(' kopgevel' if bui else ' binnenzijgevel'),P3(n,X+s*(HB+.57),YC),k,g,kroon=bui)
+        attic=vijf(.80,7.35,8.36,8.60); geef('Topgevelraam eindgebouw' if zuid else 'Topgevelpaneel eindgebouw',g,MS)
+        gevel(nm+(' kopgevel' if bui else ' binnenzijgevel'),MS,SW,vakken([(-l0+.175 if a<-5 else a,l1-.175 if b>5 else b) for a,b in sv],HZ)+SG,so+[attic],g)
+        k=[(-l0-.57,7.90),(-l0+.23,8.0),(0,9.60),(l1-.23,8.0),(l1+.57,7.90)]; gootlijst(nm+(' kopgevel' if bui else ' binnenzijgevel'),P3(n,X+s*(HB+.57),YC),k,g,kroon=bui)
     MA=P3(AC,X,YR); ao=[R(c-b,0,c+b,3.489) for c,b in OPB]                   # perronzijde
     gevel(nm+' perrongevel',MA,R(-HB,0,HB,7.86),vakken(hv,HZ),ao,g)
     for c,b in OPB: geef('Deur wachtkamer',g,MA*schuif(c*1000,0,0))
-    zv=lambda x,y:8.0+(y+3.3)*(1.6/5.21); zg=lambda x,y:9.5-.571*abs(x-X); W=HB+.60; m=2.627; yv=lambda a:-3.3+(1.5-.571*a)/(1.6/5.21)
+    zv=lambda x,y:8.0+(y+3.3)*HV; zg=lambda x,y:9.5-.571*abs(x-X); W=HB+.60; m=2.627; yv=lambda a:-3.3+(1.5-.571*a)/HV
     gb=lambda s:Polygon([(X,-4.12),(X+s*2.80,-4.12),(X+s*m,-3.3),(X,yv(0))])
     voor=sbox(X-W,-3.3,X+W,YC).difference(uu([gb(-1),gb(1)])); goot=uu([sbox(X-W,-4.12,X-2.8,-3.3),sbox(X+2.8,-4.12,X+W,-3.3),Polygon([(X-2.8,-4.12),(X-m,-3.3),(X-2.8,-3.3)]),Polygon([(X+2.8,-4.12),(X+m,-3.3),(X+2.8,-3.3)])])
-    dak(nm,[(voor,zv,'y'),(sbox(X-W,YC,X+W,7.12),lambda x,y:9.6-(y-YC)*(1.6/5.21),'y'),(goot,lambda x,y:7.9+(y+4.12)*.12,'y'),(sbox(X-W,7.12,X+W,7.94),lambda x,y:8.0-(y-7.12)*.12,'y'),(gb(-1),zg,'x'),(gb(1),zg,'x')],g)
+    dak(nm,[(voor,zv,'y'),(sbox(X-W,YC,X+W,7.12),lambda x,y:9.6-(y-YC)*HA,'y'),(goot,lambda x,y:7.9+(y+4.12)*.12,'y'),(sbox(X-W,7.12,X+W,7.94),lambda x,y:8.0-(y-7.12)*.12,'y'),(gb(-1),zg,'x'),(gb(1),zg,'x')],g)
     zet(nm+' - nokvorst',comp([buis(((X-W)*1000,YC*1000,9610),((X+W)*1000,YC*1000,9610),45),buis((X*1000,-4120,9510),(X*1000,1500,9510),45)]),g,'zinkdak')
     k=[(-W,7.90),(-2.8,7.90),(0,9.50),(2.8,7.90),(W,7.90)]; gootlijst(nm+' voorzijde',P3(VO,X,-4.12),k,g,[(-W,-2.8,7.62),(2.8,W,7.62)])
     gootlijst(nm+' perronzijde',P3(AC,X,7.94),[(-W,7.90),(W,7.90)],g,[(-W,W,7.62)],kroon=False)
     PIR.append((g,X,-4.12,9.48,1.12)); PIR.append((g,X+e*(HB+.57),YC,9.58,1.12))
     zet(nm+' - hangers topgevels',comp([comp([bx(X-.05,X+.05,-4.05,-3.95,8.55,9.3),Part.makeSphere(75,V(X*1000,-4000,8520))])]),g,'lijstwit')
     for s in(-1,1): HWA.append((g,X+s*(HB-.09),YF-.12,7.6))
-for x in(16.75,22.9): SCH.append((A_+'/Zuidelijk eindgebouw',x,1.71,9.0,.95))
-SCH.append((A_+'/Noordelijk eindgebouw',-23.6,1.91,9.0,.95))
+for x in(16.87,23.0): SCH.append((A_+'/Zuidelijk eindgebouw',x,1.60,8.92,1))      # [F] snijpunt foto 1900 en ansicht 1920; k = kwartslagen, lange kant haaks op de gevel
+SCH.append((A_+'/Noordelijk eindgebouw',-23.6,1.60,8.92,1))
 LAN+=[(A_+'/Lantaarns en borden',HX-HB+.02,YF,3.35,VO),(A_+'/Lantaarns en borden',-HX+HB+.0,YF+.25,3.35,RE)]
 # ================================================================ B. voorzijde ca. 1900 [F]
 g=B_+'/Risalieten'; o1,o2,o3,o4,o5,o6,o7,o8=.738,.97,1.666,1.868,2.422,2.61,3.156,3.363; PX=7.1; NZ,NY,EZ,EY=6.80,3.70,5.0,-.50; hl=(NZ-EZ)/(NY-EY)
 PW=Polygon([(-o8,0),(o8,0),(o8,5.66),(1.85,5.66),(0,6.71),(-1.85,5.66),(-o8,5.66)])
-MIDV=[Polygon([(-1.68,4.273),(-.92,4.273),(-.92,5.14),(-.20,5.68),(-.20,6.12),(-1.68,5.30)]),Polygon([(1.68,4.273),(.92,4.273),(.92,5.14),(.20,5.68),(.20,6.12),(1.68,5.30)])]
+MIDV=[Polygon([(k*x,z) for x,z in((1.66,4.36),(.96,4.36),(.96,5.42),(.14,5.94),(.14,6.36),(1.66,5.54))]) for k in(-1,1)]      # [F] foto 1870
 for e,nm in((-1,'Risaliet hal'),(1,'Risaliet wachtkamer')):
     X=e*PX; M=P3(VO,X,-.80); pv=t([(o4,o5),(o6,o7)]); pans=vakken(pv,LZ)+[R(a,3.524,b,4.051) for a,b in t([(o2,o3)])+[(-o1,o1)]]+MIDV
-    gevel(nm+' voorgevel',M,PW,pans,[R(-o1,0,o1,3.335),R(o2,0,o3,3.335),R(-o3,0,-o2,3.335),vijf(.73,4.28,5.08,5.39)],g)
+    gevel(nm+' voorgevel',M,PW,pans,[R(-o1,0,o1,3.335),R(o2,0,o3,3.335),R(-o3,0,-o2,3.335),vijf(.73,4.34,5.27,5.68)],g)
     geef('Middendeur risaliet',g,M); geef('Topgevelraam risaliet',g,M)
     for s in(-1,1): geef('Zijlicht risaliet',g,M*schuif(s*(o2+o3)*500,0,0)); gevel(nm+(' zijkant links' if s<0 else ' zijkant rechts'),P3(LI if s<0 else RE,X+s*o8,-.33),R(-.47,0,.47,5.66),vakken([(-.27,.27)],LZ),[],g)
     b=o8+.55; zp=lambda x,y:6.77-.568*abs(x-X); yv=lambda z:EY+(z-EZ)/hl; q=lambda s:Polygon([(X,-1.37),(X+s*1.85,-1.37),(X+s*1.85,yv(5.72)),(X,yv(6.77))]); fl=uu([sbox(X-b,-1.37,X-1.85,yv(5.72)),sbox(X+1.85,-1.37,X+b,yv(5.72))])
@@ -172,26 +174,29 @@ gl=[(-HXI+.10,-13.27),(-13.108,-11.455),(-11.281,-9.639)]; gr=[(XP+PH+.12,-.55),
 glasgevel('Glaswand noord',P3(VO,0,YG),R(-HXI,0,XP-PH,5.31),gl,[R(a,.36,b,.84) for a,b in gl]+[R(-9.46,.36,XP-PH-.14,.84),R(-9.46,1.0,XP-PH-.14,3.447),R(-9.46,3.615,XP-PH-.14,4.913)],g)
 glasgevel('Glaswand zuid',P3(VO,0,YG),R(XP+PH,0,HXI,5.31),gr+[rr[i] for i in(0,1,3,4,5)],[R(a,.36,b,.84) for a,b in gr+[rr[i] for i in(0,1,3,4,5)]]+[R(rr[2][0],2.60,rr[2][1],4.913)],g,R(rr[2][0],0,rr[2][1],2.45))
 gp=C_+'/Portaal'; pk=[(-PH+.10,-1.008),(-.804,.804),(1.008,PH-.10)]
-glasgevel('Portaal voorzijde',P3(VO,XP,YP),R(-PH,0,PH,5.30),pk,[R(a,.36,b,.84) for a,b in pk],gp)
+glasgevel('Portaal voorzijde',P3(VO,XP,YP),R(-PH,0,PH,5.18),pk,[R(a,.36,b,.84) for a,b in pk],gp)
 for s,n,nm in((-1,LI,'links'),(1,RE,'rechts')):
     sg=-s; dy=lambda y:sg*((YG+YP)/2-y)*-1 if False else (y-(YG+YP)/2)*(-1 if s<0 else 1)     # lokale x langs de zijkant
     w=lambda a,b:tuple(sorted((dy(a),dy(b)))); D=(YG-YP)/2; dd=w(-5.02,-6.72); zl=w(-4.42,-4.90); z3=w(-6.86,-7.28); M=P3(n,XP+s*PH,(YG+YP)/2)
     op_=[R(dd[0],0,dd[1],2.36),R(dd[0],2.50,dd[1],CZ1),R(dd[0],CZ2,dd[1],CZ3),*[R(a,z0,b,z1) for a,b in(zl,z3) for z0,z1 in((CZ0,CZ1),(CZ2,CZ3))]]
-    gevel('Portaal zijkant '+nm,M,R(-D,0,D,5.30),[R(a,.36,b,.84) for a,b in(zl,z3)],op_,gp,.12)
+    gevel('Portaal zijkant '+nm,M,R(-D,0,D,5.18),[R(a,.36,b,.84) for a,b in(zl,z3)],op_,gp,.12)
     zet('Portaal zijkant %s - ramen'%nm,_tr(pp(uu([rst(dd[0],dd[1],2.50,CZ1,4,2,.045,.03),rst(dd[0],dd[1],CZ2,CZ3,4,2,.045,.03)]+[rst(a,b,z0,z1,1,k,.045,.03) for a,b in(zl,z3) for z0,z1,k in((CZ0,CZ1,3),(CZ2,CZ3,2))]),.03,.075),M),gp,'raamwit'); zet('Portaal zijkant %s - glas'%nm,_tr(pp(uu(op_[1:]),.05,.054),M),gp,'glas')
     bl=[]
     for a,b in((dd[0]+.02,(dd[0]+dd[1])/2-.01),((dd[0]+dd[1])/2+.01,dd[1]-.02)): bl+=[R(a,.03,b,2.34).difference(R(a+.1,1.0,b-.1,2.22)),rst(a+.09,b-.09,.99,2.23,2,3,.015,.025)]
     zet('Portaal zijkant %s - deuren'%nm,_tr(comp([pp(uu(bl),.03,.08)]+[pp(R(a+.13,.18,a+.72,.86).difference(R(a+.17,.22,a+.68,.82)),.015,.04) for a in(dd[0],(dd[0]+dd[1])/2)]),M),gp,'deurbruin'); zet('Portaal zijkant %s - deurglas'%nm,_tr(pp(R(dd[0]+.05,1.0,dd[1]-.05,2.25),.055,.058),M),gp,'glas')
-zc=lambda x,y:5.28+(y+4.50)*(NZ-5.28)/(NY+4.50); hz=1.53/2.93; zq=lambda x,y:6.84-hz*abs(x-XP); yq=lambda z:-4.50+(z-5.28)*(NY+4.5)/(NZ-5.28)
-q=lambda s:Polygon([(XP,-7.86),(XP+s*2.93,-7.86),(XP+s*2.93,yq(5.31)),(XP,NY)]); gd=C_+'/Dak uitbouw'
-dak('Dak uitbouw',[(sbox(-14.70,-4.50,14.70,NY).difference(uu([q(-1),q(1)])),zc,'y'),(sbox(HXI-.0,-4.50,HXI+.42,-3.62),zc,'y')],gd,st=.92); dak('Portaal',[(q(-1),zq,'x'),(q(1),zq,'x')],gp,st=.62)
-for a,b,n in((-14.70,XP-2.93,'noord'),(XP+2.93,HXI+.42,'zuid')): c=(a+b)/2; w=(b-a)/2; gootlijst('Goot uitbouw '+n,P3(VO,c,-4.50),[(-w,5.28),(w,5.28)],gd,kroon=False,uit_=.42)
-for s,n,nm in((-1,LI,'links'),(1,RE,'rechts')): gootlijst('Goot portaal '+nm,P3(n,XP+s*2.93,(-7.86-4.5)/2),[(-1.68,5.31),(1.68,5.31)],gp,kroon=False,uit_=.2)
-ped=Polygon([(-2.86,5.22),(2.86,5.22),(0,6.71)])
-zet('Portaal - fronton',_tr(comp([pp(ped,.06,.12)]),P3(VO,XP,YP-.10)),gp,'paneel'); zet('Portaal - frontonlijst',_tr(comp([pp(strook([(-2.96,5.31),(0,6.85),(2.96,5.31)],0,.19),-.02,.40),pp(strook([(-2.98,5.33),(0,6.89),(2.98,5.33)],0,.07),-.09,.40),pp(R(-2.93,5.03,2.93,5.27),0,.40),pp(R(-2.96,5.21,2.96,5.30),-.07,.40)]),P3(VO,XP,YP-.35)),gp,'lijstwit')
-def klok(x,y,z,r,n=VO):
-    M=P3(n,x,y,z); return [('kast',_tr(comp([Part.makeCylinder(r*1000+45,70,V(0,-70,0),V(0,1,0))]),M),'ijzer'),('wijzerplaat',_tr(Part.makeCylinder(r*1000,8,V(0,-78,0),V(0,1,0)),M),'bord'),('cijfers en wijzers',_tr(comp([_tr(bx(-.008*(1+(i%3==0)),.008*(1+(i%3==0)),-.084,-.078,r*.78,r*.94),App.Rotation(V(0,1,0),i*30).toMatrix()) for i in range(12)]+[_tr(bx(-.014,.014,-.09,-.084,-.05,r*.5),App.Rotation(V(0,1,0),-137).toMatrix()),_tr(bx(-.010,.010,-.095,-.09,-.07,r*.78),App.Rotation(V(0,1,0),38).toMatrix())]),M),'wijzer')]
-for d,s,k in klok(XP,YP-.27,5.86,.30): zet('Portaalklok - '+d,s,gp,k)
+ZK=5.36; YK=NY-(NZ-ZK)/hl; zc=lambda x,y:5.28+(y+4.50)*(ZK-5.28)/(YK+4.50); zo=lambda x,y:NZ-hl*(NY-y); hz=1.53/2.93; zq=lambda x,y:6.77-hz*abs(x-XP); dq=lambda z:(6.77-z)/hz      # [F] knik en kielgoot op de ansicht
+q=lambda s:Polygon([(XP,-7.86),(XP+s*2.93,-7.86),(XP+s*2.93,-4.50),(XP+s*dq(5.28),-4.50),(XP+s*dq(ZK),YK),(XP,NY)]); gd=C_+'/Dak uitbouw'
+dak('Dak uitbouw',[(sbox(-14.70,-4.50,14.70,YK).difference(uu([q(-1),q(1)])),zc,'y'),(sbox(-14.70,YK,14.70,NY).difference(uu([q(-1),q(1)])),zo,'y')],gd,st=.92); dak('Portaal',[(q(-1),zq,'x'),(q(1),zq,'x')],gp,st=1.1)
+for a,b,n in((-14.70,XP-2.93,'noord'),(XP+2.93,14.45,'zuid')): c=(a+b)/2; w=(b-a)/2; gootlijst('Goot uitbouw '+n,P3(VO,c,-4.50),[(-w,5.28),(w,5.28)],gd,kroon=False,uit_=.42)
+for s,n,nm in((-1,LI,'links'),(1,RE,'rechts')): gootlijst('Goot portaal '+nm,P3(n,XP+s*2.93,(-7.86-4.5)/2),[(-1.60,5.24),(1.60,5.24)],gp,kroon=False,uit_=.2)
+ped=Polygon([(-2.86,5.14),(2.86,5.14),(0,6.63)])
+zet('Portaal - fronton',_tr(comp([pp(ped,.06,.12)]),P3(VO,XP,YP+.22)),gp,'paneel'); zet('Portaal - frontonlijst',_tr(comp([pp(strook([(-2.96,5.23),(0,6.77),(2.96,5.23)],0,.19),-.02,.68),pp(strook([(-2.98,5.25),(0,6.81),(2.98,5.25)],0,.07),-.09,.68),pp(R(-2.93,4.97,2.93,5.19),0,.68),pp(R(-2.96,5.13,2.96,5.22),-.07,.40)]),P3(VO,XP,YP-.35)),gp,'lijstwit')
+def klok(x,y,z,r,n=VO,uur=8,mi=35):               # [F] op de ansicht staat de klok op 8.35 uur
+    M=P3(n,x,y,z); wz=lambda b,l0,l1,d,h:_tr(profiel_xz([(-b,l0),(b,l0),(b*.45,l1),(-b*.45,l1)],d),App.Rotation(V(0,1,0),h).toMatrix())
+    return [('kast',_tr(comp([Part.makeCylinder(r*1000+16,60,V(0,-60,0),V(0,1,0)).cut(Part.makeCylinder(r*1000,30,V(0,-61,0),V(0,1,0)))]),M),'ijzer'),('wijzerplaat',_tr(Part.makeCylinder(r*1000-1,8,V(0,-40,0),V(0,1,0)),M),'bord'),
+     ('cijfers en wijzers',_tr(comp([_tr(bx(-.005*(1+(i%3==0)),.005*(1+(i%3==0)),-.044,-.040,r*(.80 if i%3 else .74),r*.92),App.Rotation(V(0,1,0),i*30).toMatrix()) for i in range(12)]+[wz(.017,-.05,r*.54,-.048,uur*30+mi/2),wz(.012,-.07,r*.86,-.053,mi*6),Part.makeCylinder(20,16,V(0,-56,0),V(0,1,0))]),M),'wijzer')]
+def profiel_xz(p,y): return Part.Face(Part.makePolygon([V(a*1000,y*1000,b*1000) for a,b in p+p[:1]])).extrude(V(0,4,0))
+for d,s,k in klok(XP+.05,YP+.28,5.70,.34): zet('Portaalklok - '+d,s,gp,k)
 # zonnescherm voor de wachtkamer 1e en 2e klasse
 gz=C_+'/Zonnescherm'; x0,x1,ya,yb,za,zb=3.11,14.06,YG-.06,YG-3.05,4.98,2.10
 def doek(x0,x1,d=8): return Part.Face(Part.makePolygon([V(x*1000,y*1000,z*1000) for x,y,z in((x0,ya,za),(x1,ya,za),(x1,yb,zb),(x0,yb,zb),(x0,ya,za))])).extrude(V(0,0,-d))
@@ -220,9 +225,15 @@ ko=comp([bx(-.17,.17,-.17,.17,0,.55),bx(-.15,.15,-.15,.15,.55,.60),bx(-.095,.095
 reeks('Perronkap - stijlen',ko,[schuif(x*1000,Yk*1000,0) for x in KX],g,'stijl')
 zt=zk(0,Yt); gootlijst('Perronkap spoorzijde',P3(AC,0,Yt+.02),[(-XK,zt+.06),(XK,zt+.06)],g,[(-XK,XK,zt-.20)],kroon=False,uit_=.1)
 for s,n,nm in((-1,LI,'noord'),(1,RE,'zuid')): b=(Yt-7.42)/2; k=[(-b,zk(0,Yt)+.06),(b,zk(0,7.42)+.06)]; k=k if s<0 else [(-b,zk(0,7.42)+.06),(b,zk(0,Yt)+.06)]; gootlijst('Perronkap kopzijde '+nm,P3(n,s*(XK+.02),(Yt+7.42)/2),k,g,kroon=False,uit_=.1)
-for x in(-10.64,-.10): SCH.append((D_+'/Dak',x,NY-.18,6.35,1.0))
-zet('Vlaggenmast',comp([Part.makeCone(55,28,5400,V(-2600,3700,6750)),Part.makeSphere(75,V(-2600,3700,12200))]),D_+'/Dak','raamwit')
-zet('Ontluchtingspijpen',comp([cyl(x,3.2,6.4,7.7,.07) for x in(4.6,10.5)]+[cyl(x,3.2,7.66,7.72,.15) for x in(4.6,10.5)]+[Part.makeCone(170,20,160,V(x*1000,3200,7780)) for x in(4.6,10.5)]),D_+'/Dak','zinkdak')
+SCH.append((D_+'/Dak',-.60,3.35,6.25,0)); SCH.append((B_+'/Dak voorzijde',-11.5,3.45,6.25,0))
+g=C_+'/Dak uitbouw'; sx,sy=-11.55,3.52            # [F] ansicht 1920: gemetselde schoorsteen met kap en pijp
+zet('Schoorsteen met pijp - metselwerk',comp([bx(sx-.42,sx+.42,sy-.30,sy+.30,6.25,7.42),bx(sx-.45,sx+.45,sy-.33,sy+.33,7.40,7.50)]),g,'schoorsteen')
+zet('Schoorsteen met pijp - kap',veelvlak([[(sx*1000+a*k,sy*1000+b*k2,z) for a,b in q] for q,k,k2,z in(([(-1,-1),(-1,1),(1,1),(1,-1)],450,330,7500),([(-1,-1),(1,-1),(1,1),(-1,1)],110,110,7950))]+[[(sx*1000+a*450,sy*1000+b*330,7500),(sx*1000+c*450,sy*1000+d*330,7500),(sx*1000+c*110,sy*1000+d*110,7950),(sx*1000+a*110,sy*1000+b*110,7950)] for (a,b),(c,d) in(((-1,-1),(1,-1)),((1,-1),(1,1)),((1,1),(-1,1)),((-1,1),(-1,-1)))]),g,'zinkdak')
+zet('Schoorsteen met pijp - pijpen',comp([cyl(sx,sy,7.93,8.74,.10),cyl(sx,sy,7.95,8.01,.13),cyl(sx-.09,sy-.11,8.10,9.48,.055)]),g,'zinkdak')
+for g,x,zt in((B_+'/Dak voorzijde',1.03,11.9),(C_+'/Dak uitbouw',-2.5,12.2)): zet('Vlaggenmast '+g[0],comp([Part.makeCone(55,28,(zt-6.75)*1000,V(x*1000,3700,6750)),Part.makeSphere(60,V(x*1000,3700,zt*1000))]),g,'raamwit')
+def pijp(x,y,z0,z1,r): return [cyl(x,y,z0,z1-.10,r),cyl(x,y,z1-.36,z1-.32,r*1.35),cyl(x,y,z1-.10,z1-.06,r*1.7),Part.makeCone(r*1700,15,60,V(x*1000,y*1000,z1*1000-60))]
+zet('Kachelpijp B',comp(pijp(8.85,3.2,6.4,9.15,.10)),B_+'/Dak voorzijde','zinkdak')
+zet('Kachelpijpen C',comp(pijp(9.95,1.57,5.7,7.99,.08)+pijp(10.34,5.0,6.1,7.74,.065)),C_+'/Dak uitbouw','zinkdak')
 # borden met opschrift
 FT=next(f for f in('/usr/share/fonts/TTF/DejaVuSans-Bold.ttf','/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/noto/NotoSans-Bold.ttf','/usr/share/fonts/liberation/LiberationSans-Bold.ttf') if os.path.exists(f))
 def tekst(s,h,breed):
@@ -280,9 +291,10 @@ kr=comp([draai([(0,0),(42,0),(42,20),(20,34),(17,62),(44,88),(50,112),(34,140),(
 for g,m in per(KROON): reeks('Kroontjes - '+kap(g),kr,[q[0] for q in m],g,'lijstwit')
 pi_=lambda k:draai([(r*k,z*k) for r,z in((0,0),(150,0),(150,60),(110,90),(100,300),(135,340),(135,380),(60,430),(45,520),(80,570),(80,620),(40,660),(34,760),(62,800),(62,850),(26,890),(20,1100),(38,1130),(38,1160),(14,1190),(6,2050),(0,2060))])
 for g,m in per(PIR): reeks('Pironen - '+kap(g),pi_(1.),[schuif(x*1000,y*1000,z*1000) for x,y,z,k in m],g,'lijstwit',[V(k,k,k) for *_,k in m])
-sc=comp([bx(-.53,.53,-.33,.33,0,.85),bx(-.58,.58,-.38,.38,.80,.90)]+[bx(a-.03,a+.03,b-.03,b+.03,.90,1.17) for a in(-.46,-.15,.15,.46) for b in(-.27,.27)]); sk=comp([bx(-.70,.70,-.48,.48,1.17,1.21),veelvlak([[(-620,-400,1210),(620,-400,1210),(620,400,1210),(-620,400,1210)][::-1],[(-620,-400,1210),(620,-400,1210),(0,0,1330)],[(620,-400,1210),(620,400,1210),(0,0,1330)],[(620,400,1210),(-620,400,1210),(0,0,1330)],[(-620,400,1210),(-620,-400,1210),(0,0,1330)]]),draai([(0,1300),(60,1310),(40,1380),(120,1440),(140,1520),(90,1600),(30,1640),(0,1700)])])
+sc=comp([bx(-.43,.43,-.29,.29,0,1.18),bx(-.46,.46,-.32,.32,1.15,1.25)]+[bx(a-.022,a+.022,b-.022,b+.022,1.25,1.58) for a in(-.31,.31) for b in(-.27,.27)])      # [F] vier staanders onder het dakje
+sk=comp([bx(-.56,.56,-.38,.38,1.58,1.605),veelvlak([[(-420,-280,1605),(420,-280,1605),(420,280,1605),(-420,280,1605)][::-1],[(-420,-280,1605),(420,-280,1605),(0,0,1700)],[(420,-280,1605),(420,280,1605),(0,0,1700)],[(420,280,1605),(-420,280,1605),(0,0,1700)],[(-420,280,1605),(-420,-280,1605),(0,0,1700)]]),draai([(0,1680),(35,1690),(25,1730),(75,1770),(85,1810),(55,1855),(18,1880),(0,1920)])])
 for g,m in per(SCH):
-    ms=[schuif(x*1000,y*1000,z*1000) for x,y,z,k in m]; reeks('Schoorsteen - '+kap(g),sc,ms,g,'schoorsteen'); reeks('Schoorsteenkap - '+kap(g),sk,ms,g,'zinkdak')
+    ms=[schuif(x*1000,y*1000,z*1000)*kwart(k) for x,y,z,k in m]; reeks('Schoorsteen - '+kap(g),sc,ms,g,'schoorsteen'); reeks('Schoorsteenkap - '+kap(g),sk,ms,g,'zinkdak')
 lt=comp([buis((0,0,0),(0,-420,60),14),buis((0,0,-260),(0,-400,40),10),buis((0,-420,40),(0,-420,130),14),draai([(0,560),(150,560),(160,590),(60,680),(60,730),(20,760),(0,800)]).translated(V(0,-420,0))]+[buis((95*math.cos(a),-420+95*math.sin(a),150),(140*math.cos(a),-420+140*math.sin(a),565),8) for a in[i*math.pi/3 for i in range(6)]]+[draai([(0,120),(100,130),(100,155),(0,165)]).translated(V(0,-420,0))]); lg=Part.makeCone(88,133,405,V(0,-420,155))
 for g,m in per(LAN): ms=[P3(n,x,y,z) for x,y,z,n in m]; reeks('Wandlantaarn - '+kap(g),lt,ms,g,'gietijzer'); reeks('Wandlantaarn glas - '+kap(g),lg,ms,g,'glas'); reeks('Wandlantaarn brander - '+kap(g),Part.makeCylinder(28,190,V(0,-420,170)),ms,g,'lamp')
 for g,m in per(HWA): zet('Regenpijpen - '+kap(g),comp([cyl(x,y,.08,z,.045) for x,y,z in m]+[cyl(x,y,h,h+.05,.062) for x,y,z in m for h in(.6,2.4,z-.6)]),g,'stijl')
