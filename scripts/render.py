@@ -80,7 +80,7 @@ def mat(k):
         q.zet(b.inputs['Base Color'],q.hsv(rgba(k),.5,1.,q.maal(q.maal(draad,q.rek(q.ruis(.5,8),.3,.7,.92,1.07)),vuil))); b.inputs['Roughness'].default_value=.52; q.bult(q.ruis(40,4),.12,.003)
     elif k in('zinkdak',):
         b.inputs['Metallic'].default_value=.35; q.zet(b.inputs['Base Color'],q.hsv(rgba(k),.5,1.,q.maal(q.rek(q.ruis(.9,9,.65),.3,.7,.78,1.18),q.rek(isl,0,1,.93,1.06)))); q.zet(b.inputs['Roughness'],q.rek(q.ruis(2.3,6),.3,.7,.42,.68))
-    elif k in('doek','doekstreep'): b.inputs['Roughness'].default_value=.95; q.zet(b.inputs['Base Color'],q.hsv(rgba(k),.5,1.,q.rek(q.ruis(1.1,8),.3,.7,.86,1.06))); q.bult(q.ruis(3.,4),.25,.02)
+    elif k in('doek','doek2','doekstreep'): b.inputs['Roughness'].default_value=.95; q.zet(b.inputs['Base Color'],q.hsv(rgba(k),.5,1.,q.rek(q.ruis(1.1,8),.3,.7,.86,1.06))); q.bult(q.ruis(3.,4),.25,.02)
     elif k in('ballast','perron'): q.zet(b.inputs['Base Color'],q.hsv(rgba(k),.5,1.,q.maal(q.rek(q.ruis(24 if k=='ballast' else 60,4,.8),.3,.7,.45 if k=='ballast' else .8,1.5 if k=='ballast' else 1.2),vlek))); q.bult(q.ruis(26 if k=='ballast' else 80,4,.8),1. if k=='ballast' else .3,.05 if k=='ballast' else .006)
     elif k in('dakrood','dakplat'):
         oi=q.n('ShaderNodeAttribute',attribute_name='pand').outputs[2]; q.zet(b.inputs['Base Color'],q.hsv(rgba(k),.5,q.rek(q.n('ShaderNodeMath',{0:q.maal(oi,13.7)},operation='FRACT').outputs[0],0,1,.35,1.1),q.maal(vlek,q.rek(oi,0,1,.7,1.15)))); w=q.n('ShaderNodeTexWave',{'Vector':q.pos.outputs['Position'],'Scale':1.2},bands_direction='Z'); q.bult(w.outputs[1],.5,.05)
@@ -135,8 +135,10 @@ if not A.kaal:
     boom('boom ver',10.,3.6,[rot(i*2.1,.8+.4*((i*41)%10)/10,(58+(i*29)%90)*(1 if i%2 else -1),-34+((i*17)%30),-.09) for i in range(26)],'blad',20000,.15)
     if A.camera!='foto1920' and A.camera!='foto1900': boom('boom plein',8.,2.9,[rot(.4,1.,-37,-13.5,-.09),rot(2.,1.05,38,-12.5,-.09)],'blad2',20000,.12)
     if (A.fase=='C' and A.camera not in FC) or A.camera=='foto1920':        # hagen en kuipplanten langs het terras
-        for a in np.arange(3.7,13.6,1.9): haagje(a,-7.45,a+1.55,-7.45,.45,.60,'blad',5200,.035,.32); obj('bak',*(lambda p:(p,np.array([[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])))(np.array([(x,y,z) for z in(-.09,.34) for x,y in((a-.05,-7.75),(a+1.62,-7.75),(a+1.62,-7.15),(a-.05,-7.15))],float)),'lijstwit')
-        for a in(3.45,9.2,13.75): C_=[(a,-7.9,.55+.16*i,.30-.03*i) for i in range(8)]; v,f=blaadjes(C_,2600,.04); obj('kuipplant',v,f,'blad')
+        for a,L in((3.62,1.40),(5.10,1.40),(6.58,1.40),(10.9,1.75)):          # [F] plaats en hoogte op de ansicht
+            haagje(a,-8.48,a+L,-8.48,.48,.82,'blad',4700,.035,.30); obj('bak',*(lambda p:(p,np.array([[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])))(np.array([(x,y,z) for z in(-.09,.34) for x,y in((a-.03,-8.80),(a+L+.03,-8.80),(a+L+.03,-8.18),(a-.03,-8.18))],float)),'lijstwit')
+        for a,y in((3.32,-8.55),(8.40,-8.5),(10.42,-8.5)):
+            C_=[(a,y,.55+.19*i,.33-.034*i) for i in range(9)]; v,f=blaadjes(C_,3000,.04); obj('kuipplant',v,f,'blad'); obj('kuip',*(lambda p:(p,np.array([[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])))(np.array([(x,q,z) for z in(-.09,.40) for x,q in((a-.27,y-.27),(a+.27,y-.27),(a+.27,y+.27),(a-.27,y+.27))],float)),'lijstwit')
 # ---------------------------------------------------------------- lucht: Nishita, met wolken in beeld
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; nt=w.node_tree; bg=nt.nodes['Background']; s=nt.nodes.new('ShaderNodeTexSky')
 s.sky_type='NISHITA'; s.sun_elevation=math.radians(A.zon[1]); s.sun_rotation=math.radians(A.zon[0]); s.sun_size=math.radians(.9); s.sun_intensity=.75; s.air_density=1.; s.dust_density=1.2   # kompasrichting: 0=N, 90=O
@@ -147,6 +149,6 @@ mx=nw('ShaderNodeMix'); mx.data_type='RGBA'; nt.links.new(mr.outputs[0],mx.input
 nt.links.new(m2.outputs[2],bg.inputs[0]); bg.inputs[1].default_value=.13
 c=bpy.data.cameras.new('c'); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); sc.camera=o; o.location=pos; o.rotation_euler=(Vector(doel)-Vector(pos)).to_track_quat('-Z','Y').to_euler(); 
 if A.camera in FC and not A.pos:
-    f_=FC[A.camera]; ya,pi_,ro=f_['yaw'],f_['pit'],f_['rol']; F=Vector((math.sin(ya)*math.cos(pi_),math.cos(ya)*math.cos(pi_),math.sin(pi_))); r_=Vector((math.cos(ya),-math.sin(ya),0)); u_=r_.cross(F); r2,u2=r_*math.cos(ro)+u_*math.sin(ro),u_*math.cos(ro)-r_*math.sin(ro); o.matrix_world=Matrix(((r2.x,u2.x,-F.x,f_['pos'][0]),(r2.y,u2.y,-F.y,f_['pos'][1]),(r2.z,u2.z,-F.z,f_['pos'][2]),(0,0,0,1))); hoek=f_['hoek']; X_,Y_=map(int,A.formaat.split('x')); c.shift_y=f_['sv']*max(X_,Y_)/Y_      # sv is een deel van de langste zijde; Blender rekent hier met de hoogte
+    f_=FC[A.camera]; ya,pi_,ro=f_['yaw'],f_['pit'],f_['rol']; F=Vector((math.sin(ya)*math.cos(pi_),math.cos(ya)*math.cos(pi_),math.sin(pi_))); r_=Vector((math.cos(ya),-math.sin(ya),0)); u_=r_.cross(F); r2,u2=r_*math.cos(ro)+u_*math.sin(ro),u_*math.cos(ro)-r_*math.sin(ro); o.matrix_world=Matrix(((r2.x,u2.x,-F.x,f_['pos'][0]),(r2.y,u2.y,-F.y,f_['pos'][1]),(r2.z,u2.z,-F.z,f_['pos'][2]),(0,0,0,1))); hoek=f_['hoek']; c.shift_y=f_['sv']      # deel van de beeldhoogte
 c.sensor_fit='VERTICAL'; c.angle=math.radians(hoek); c.clip_end=2000
 x,y=map(int,A.formaat.split('x')); sc.render.resolution_x=x; sc.render.resolution_y=y; sc.render.engine='CYCLES'; sc.cycles.samples=A.samples; sc.cycles.use_denoising=True; sc.cycles.max_bounces=8; sc.cycles.transparent_max_bounces=12; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=A.licht; sc.render.filepath=A.uit or R+'/renders/%s.png'%A.camera; bpy.ops.render.render(write_still=True)
